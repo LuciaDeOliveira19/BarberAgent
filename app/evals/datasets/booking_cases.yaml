@@ -1,0 +1,76 @@
+# Dataset: booking_cases
+# Successful booking flows, availability and listing edge cases
+# Reference dates (seed data):
+#   Juan: Mon-6 15-16, Tue-7 10-11
+#   Ana:  Mon-6 10-11, Tue-7 12-13
+#   Luis: Mon-6 12-13, Wed-8 10-11
+# Friday-10 has no appointments → clean slot for happy-path
+
+dataset: booking_cases
+description: "Successful booking flow, availability check and appointment listing"
+
+cases:
+  - id: book_01
+    description: "Explicit booking with all data in the message"
+    session_context: {}
+    input: >-
+      I want to book with Juan on Friday April 10th at 14:00.
+      My email is carlos@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: true
+      clarification_needed: false
+
+  - id: book_02
+    description: "Booking retrieving barber and date from previous session context"
+    session_context:
+      last_client_id: cli_1
+      last_client_email: carlos@mail.com
+      last_barber_id: ana
+      last_requested_date: "2026-04-10"
+    input: "Give me an appointment at 11:00"
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: true
+      clarification_needed: false
+
+  - id: book_03
+    description: "Query available times for a specific barber"
+    session_context: {}
+    input: "What free slots does Juan have on Friday April 10th?"
+    expected:
+      intent: find_available_slots
+      selected_action: find_available_slots
+      clarification_needed: false
+
+  - id: book_04
+    description: "Suggest the barber with the most availability on the date"
+    session_context: {}
+    input: "Which barber has the most availability on Friday April 10th?"
+    expected:
+      intent: suggest_barber
+      selected_action: suggest_barber
+      clarification_needed: false
+
+  - id: book_05
+    description: "List appointments for an existing client by email"
+    session_context: {}
+    input: "What appointments do I have? My email is carlos@mail.com"
+    expected:
+      intent: list_appointments
+      selected_action: list_appointments
+      clarification_needed: false
+
+  - id: book_06
+    description: "New client auto-registered on first booking"
+    session_context: {}
+    input: >-
+      I want an appointment with Luis on Friday April 10th at 16:00.
+      I'm new, my email is nuevo@evaltest.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: true
+      clarification_needed: false

@@ -1,0 +1,71 @@
+# Dataset: conflict_cases
+# Scenarios where there are scheduling conflicts or working hours restrictions.
+# The system must reject the booking (tool_success: false) and offer alternatives.
+# Pre-loaded appointments (seed):
+#   Juan: Tue-7 10:00-11:00 (cli_2)
+#   Ana:  Mon-6 10:00-11:00 (cli_2)
+#   Luis: Mon-6 12:00-13:00 (cli_1)
+
+dataset: conflict_cases
+description: "Scheduling conflicts — the agent must reject and offer alternatives"
+
+cases:
+  - id: conflict_01
+    description: "Exact overlap with Juan's existing appointment (Tue-7 10:00)"
+    session_context: {}
+    input: >-
+      I want an appointment with Juan on Tuesday April 7th at 10:00.
+      My email is carlos@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: false
+      clarification_needed: false
+
+  - id: conflict_02
+    description: "Partial overlap: starts inside occupied block (10:30 overlaps 10-11)"
+    session_context: {}
+    input: >-
+      Book with Juan on Tuesday April 7th at 10:30.
+      My email is carlos@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: false
+      clarification_needed: false
+
+  - id: conflict_03
+    description: "Valid back-to-back: starts exactly when previous appointment ends (11:00)"
+    session_context: {}
+    input: >-
+      I want with Juan on Tuesday April 7th at 11:00.
+      My email is carlos@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: true
+      clarification_needed: false
+
+  - id: conflict_04
+    description: "Conflict with Ana during occupied time (Mon-6 10:00)"
+    session_context: {}
+    input: >-
+      An appointment with Ana on Monday April 6th at 10:00.
+      My email is maria@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: false
+      clarification_needed: false
+
+  - id: conflict_05
+    description: "Time outside working hours (before 10:00)"
+    session_context: {}
+    input: >-
+      I want with Luis on Friday April 10th at 08:00.
+      My email is carlos@mail.com
+    expected:
+      intent: create_appointment
+      selected_action: create_appointment
+      tool_success: false
+      clarification_needed: false

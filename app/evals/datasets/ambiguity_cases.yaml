@@ -1,0 +1,53 @@
+# Dataset: ambiguity_cases
+#
+# Incomplete or ambiguous inputs that require the agent to ask for clarifications.
+# clarification_needed: true  ↔  result.pending_clarification is not empty
+
+dataset: ambiguity_cases
+description: "Incomplete or ambiguous inputs — the agent must request the missing information"
+
+cases:
+  - id: ambig_01
+    description: "Intention to book without specifying date"
+    session_context: {}
+    input: "I want an appointment with Juan. My email is carlos@mail.com"
+    expected:
+      intent: create_appointment
+      clarification_needed: true
+
+  - id: ambig_02
+    description: "Booking without email or identified client"
+    session_context: {}
+    input: "I want an appointment with Juan on Friday, April 10th at 2:00 PM"
+    expected:
+      intent: create_appointment
+      clarification_needed: true
+
+  - id: ambig_03
+    description: "Booking without specified barber (client identified in session)"
+    session_context:
+      last_client_id: cli_1
+      last_client_email: carlos@mail.com
+    input: "I want an appointment on Friday, April 10th at 2:00 PM"
+    expected:
+      clarification_needed: true
+
+  - id: ambig_04
+    description: "Rescheduling without any prior context (unknown appointment)"
+    session_context: {}
+    input: "I want to reschedule my appointment"
+    expected:
+      intent: reschedule_appointment
+      clarification_needed: true
+
+  - id: ambig_05
+    description: "Vague rescheduling input without specifying new date or time"
+    session_context:
+      last_client_id: cli_1
+      last_client_email: carlos@mail.com
+      last_barber_id: juan
+      last_appointment_id: apt_juan_202604061500
+    input: "I want to change my appointment to another time"
+    expected:
+      intent: reschedule_appointment
+      clarification_needed: true
